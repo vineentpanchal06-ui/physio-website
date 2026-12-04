@@ -13,18 +13,18 @@ export const site = {
     "One-to-one home physiotherapy in Delhi and Gurugram for back, neck and knee pain, sports injuries, post-surgery rehab and senior mobility.",
 
   // [placeholder] Replace with the physiotherapist's real details.
-  physioName: "[Your Name]",
+  physioName: "[Vineet]",
   qualifications: "BPT, MPT (Orthopaedics)",
   registrationNumber: "[Add registration number]",
 
   // [placeholder] Replace with the real phone and WhatsApp Business number.
-  phoneDisplay: "+91 98765 43210",
-  phoneE164: "+919876543210",
-  whatsappNumber: "919876543210",
-  email: "hello@example.com",
+  phoneDisplay: "+91 8826921857,
+  phoneE164: "+918826921857",
+  whatsappNumber: "8826921857",
+  email: "vineentpanchal06@gmail.com",
 
-  hoursShort: "Mon–Sat, 8am–8pm",
-  hours: "Monday to Saturday, 8:00 AM – 8:00 PM",
+  hoursShort: "Mon–Sun, 8am–8pm",
+  hours: "Monday to Sunday, 8:00 AM – 8:00 PM",
   areasLine: "Delhi & Gurugram",
   city: "Delhi",
 
