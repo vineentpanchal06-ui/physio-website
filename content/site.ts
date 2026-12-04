@@ -21,8 +21,8 @@ export const site = {
   whatsappNumber: "918826921857",
   email: "vineentpanchal06@gmail.com",
 
-  hoursShort: "Mon–Sat, 8am–8pm",
-  hours: "Monday to Saturday, 8:00 AM – 8:00 PM",
+  hoursShort: "Mon–Sun, 8am–8pm",
+  hours: "Monday to Sunday, 8:00 AM – 8:00 PM",
   areasLine: "Delhi & Gurugram",
   city: "Delhi",
 
