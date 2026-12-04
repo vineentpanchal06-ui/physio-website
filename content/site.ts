@@ -18,7 +18,7 @@ export const site = {
   registrationNumber: "[Add registration number]",
 
   // [placeholder] Replace with the real phone and WhatsApp Business number.
-  phoneDisplay: "+91 8826921857,
+  phoneDisplay: "+91 8826921857",
   phoneE164: "+918826921857",
   whatsappNumber: "8826921857",
   email: "vineentpanchal06@gmail.com",
