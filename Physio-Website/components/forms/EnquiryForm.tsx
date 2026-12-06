@@ -99,8 +99,14 @@ export function EnquiryForm() {
 
     try {
       const payload: EnquiryInput = {
-        ...values,
-        startedAt: values.startedAt ?? undefined,
+        name: values.name,
+        phone: values.phone,
+        locality: values.locality,
+        preferredDate: values.preferredDate,
+        preferredTime: values.preferredTime,
+        consent: values.consent,
+        website: values.website,
+        startedAt: values.startedAt,
         pageUrl: window.location.href.slice(0, 500),
         referrer: document.referrer.slice(0, 500),
         utm: readUtm(),
