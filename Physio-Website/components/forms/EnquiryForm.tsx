@@ -1,20 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   Loader2,
   MessageCircle,
   Phone,
 } from "lucide-react";
 
-import { areaOptions, getAreaLabel } from "@/content/areas";
-import { localitiesByArea } from "@/content/localities";
-import { serviceOptions, getServiceLabel } from "@/content/services";
 import { phoneLink, site, whatsappLink } from "@/content/site";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import {
@@ -26,12 +22,9 @@ import {
 const defaultValues: EnquiryInput = {
   name: "",
   phone: "",
-  service: "",
-  area: "",
   locality: "",
   preferredDate: "",
   preferredTime: "",
-  message: "",
   consent: false,
   website: "",
   startedAt: 0,
@@ -46,8 +39,6 @@ const controlClass =
 type SubmittedEnquiry = {
   name: string;
   phone: string;
-  service: string;
-  area: string;
   locality: string;
   preferredDate: string;
   preferredTime: string;
@@ -73,40 +64,37 @@ export function EnquiryForm() {
   const [submitted, setSubmitted] = useState<SubmittedEnquiry | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [today, setToday] = useState("");
+  const submissionInProgress = useRef(false);
 
   const {
     register,
     handleSubmit,
     reset,
     setValue,
-    control,
-    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<EnquiryInput, unknown, EnquiryOutput>({
     resolver: zodResolver(enquirySchema),
     defaultValues,
     mode: "onTouched",
   });
-  const selectedArea = useWatch({ control, name: "area" });
-  const localityOptions = localitiesByArea[selectedArea] ?? [];
-
   // Record when the form was ready. Used by the API as a simple time trap.
   // This runs after hydration, so prerendering never reads the clock.
   useEffect(() => {
     setValue("startedAt", Date.now());
+    const now = new Date();
+    setToday(
+      [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0"),
+      ].join("-"),
+    );
   }, [setValue]);
 
-  useEffect(() => {
-    const now = new Date();
-    const localDate = [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, "0"),
-      String(now.getDate()).padStart(2, "0"),
-    ].join("-");
-    setToday(localDate);
-  }, []);
-
   const onSubmit = async (values: EnquiryOutput) => {
+    if (submissionInProgress.current) return;
+
+    submissionInProgress.current = true;
     setServerError(null);
 
     try {
@@ -136,37 +124,52 @@ export function EnquiryForm() {
       setSubmitted({
         name: values.name,
         phone: values.phone,
-        service: values.service,
-        area: values.area,
         locality: values.locality,
         preferredDate: values.preferredDate,
         preferredTime: values.preferredTime,
       });
       reset(defaultValues);
+
+      const whatsappMessage = [
+        "New Home Physiotherapy Enquiry",
+        "",
+        `Patient Name: ${values.name}`,
+        `Mobile Number: ${values.phone}`,
+        `Area / Locality: ${values.locality}`,
+        `Preferred Date: ${values.preferredDate}`,
+        `Preferred Time: ${values.preferredTime}`,
+        "",
+        "Please contact this patient for a home physiotherapy appointment.",
+      ].join("\n");
+
+      window.open(
+        whatsappLink(whatsappMessage),
+        "_blank",
+        "noopener,noreferrer",
+      );
     } catch (error) {
       setServerError(
         error instanceof Error
           ? error.message
           : "We could not send your enquiry. Please call or WhatsApp us instead.",
       );
+    } finally {
+      submissionInProgress.current = false;
     }
   };
 
   if (submitted) {
     const firstName = submitted.name.trim().split(/\s+/)[0] || "there";
-    const followUpMessage = [
-      "Hi, I have just sent an enquiry through your website.",
-      `Name: ${submitted.name}`,
-      `Phone: ${submitted.phone}`,
-      `Service: ${getServiceLabel(submitted.service)}`,
-      `City: ${getAreaLabel(submitted.area)}`,
-      `Locality / Sector: ${submitted.locality}`,
-      ...(submitted.preferredDate
-        ? [`Preferred date: ${submitted.preferredDate}`]
-        : []),
-      ...(submitted.preferredTime
-        ? [`Preferred time: ${submitted.preferredTime}`]
-        : []),
+    const whatsappMessage = [
+      "New Home Physiotherapy Enquiry",
+      "",
+      `Patient Name: ${submitted.name}`,
+      `Mobile Number: ${submitted.phone}`,
+      `Area / Locality: ${submitted.locality}`,
+      `Preferred Date: ${submitted.preferredDate}`,
+      `Preferred Time: ${submitted.preferredTime}`,
+      "",
+      "Please contact this patient for a home physiotherapy appointment.",
     ].join("\n");
 
     return (
@@ -194,7 +197,7 @@ export function EnquiryForm() {
 
         <div className="mt-4 grid gap-2">
           <ButtonLink
-            href={whatsappLink(followUpMessage)}
+            href={whatsappLink(whatsappMessage)}
             variant="whatsapp"
             fullWidth
           >
@@ -233,7 +236,7 @@ export function EnquiryForm() {
             htmlFor="enquiry-name"
             className="mb-1.5 block text-sm font-semibold text-ink"
           >
-            Your name
+            Full Name
           </label>
           <input
             id="enquiry-name"
@@ -282,131 +285,32 @@ export function EnquiryForm() {
             </p>
           ) : null}
         </div>
-
-        <div className="min-w-0">
-          <label
-            htmlFor="enquiry-service"
-            className="mb-1.5 block text-sm font-semibold text-ink"
+      </div>
+      <div className="mt-4">
+        <label
+          htmlFor="enquiry-locality"
+          className="mb-1.5 block text-sm font-semibold text-ink"
+        >
+          Area / Locality
+        </label>
+        <input
+          id="enquiry-locality"
+          type="text"
+          autoComplete="address-level2"
+          placeholder="Enter your area or locality"
+          className={controlClass}
+          aria-invalid={Boolean(errors.locality)}
+          aria-describedby={errors.locality ? "enquiry-locality-error" : undefined}
+          {...register("locality")}
+        />
+        {errors.locality ? (
+          <p
+            id="enquiry-locality-error"
+            className="mt-1.5 text-xs font-medium text-red-600"
           >
-            What do you need help with?
-          </label>
-          <div className="relative">
-            <select
-              id="enquiry-service"
-              className={`${controlClass} appearance-none pr-10`}
-              aria-invalid={Boolean(errors.service)}
-              aria-describedby={
-                errors.service ? "enquiry-service-error" : undefined
-              }
-              {...register("service")}
-            >
-              <option value="">Select a service</option>
-              {serviceOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-              aria-hidden="true"
-            />
-          </div>
-          {errors.service ? (
-            <p
-              id="enquiry-service-error"
-              className="mt-1.5 text-xs font-medium text-red-600"
-            >
-              {errors.service.message}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="min-w-0">
-          <label
-            htmlFor="enquiry-area"
-            className="mb-1.5 block text-sm font-semibold text-ink"
-          >
-            City
-          </label>
-          <div className="relative">
-            <select
-              id="enquiry-area"
-              className={`${controlClass} appearance-none pr-10`}
-              aria-invalid={Boolean(errors.area)}
-              aria-describedby={errors.area ? "enquiry-area-error" : undefined}
-              {...register("area", {
-                onChange: () => {
-                  setValue("locality", "");
-                  clearErrors("locality");
-                },
-              })}
-            >
-              <option value="">Select city</option>
-              {areaOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-              aria-hidden="true"
-            />
-          </div>
-          {errors.area ? (
-            <p
-              id="enquiry-area-error"
-              className="mt-1.5 text-xs font-medium text-red-600"
-            >
-              {errors.area.message}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="min-w-0">
-          <label
-            htmlFor="enquiry-locality"
-            className="mb-1.5 block text-sm font-semibold text-ink"
-          >
-            Area / Locality
-          </label>
-          <div className="relative">
-            <select
-              id="enquiry-locality"
-              className={`${controlClass} appearance-none pr-10`}
-              disabled={!selectedArea}
-              aria-invalid={Boolean(errors.locality)}
-              aria-describedby={
-                errors.locality ? "enquiry-locality-error" : undefined
-              }
-              {...register("locality")}
-            >
-              <option value="">
-                {selectedArea
-                  ? "Select area / locality"
-                  : "Select a city first"}
-              </option>
-              {localityOptions.map((locality) => (
-                <option key={locality} value={locality}>
-                  {locality}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-              aria-hidden="true"
-            />
-          </div>
-          {errors.locality ? (
-            <p
-              id="enquiry-locality-error"
-              className="mt-1.5 text-xs font-medium text-red-600"
-            >
-              {errors.locality.message}
-            </p>
-          ) : null}
-        </div>
+            {errors.locality.message}
+          </p>
+        ) : null}
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -415,7 +319,7 @@ export function EnquiryForm() {
             htmlFor="enquiry-preferred-date"
             className="mb-1.5 block text-sm font-semibold text-ink"
           >
-            Preferred date
+            Preferred Date
           </label>
           <input
             id="enquiry-preferred-date"
@@ -423,11 +327,16 @@ export function EnquiryForm() {
             min={today}
             className={controlClass}
             aria-invalid={Boolean(errors.preferredDate)}
-            aria-describedby={errors.preferredDate ? "enquiry-date-error" : undefined}
+            aria-describedby={
+              errors.preferredDate ? "enquiry-date-error" : undefined
+            }
             {...register("preferredDate")}
           />
           {errors.preferredDate ? (
-            <p id="enquiry-date-error" className="mt-1.5 text-xs font-medium text-red-600">
+            <p
+              id="enquiry-date-error"
+              className="mt-1.5 text-xs font-medium text-red-600"
+            >
               {errors.preferredDate.message}
             </p>
           ) : null}
@@ -438,50 +347,28 @@ export function EnquiryForm() {
             htmlFor="enquiry-preferred-time"
             className="mb-1.5 block text-sm font-semibold text-ink"
           >
-            Preferred time
+            Preferred Time
           </label>
-        <div className="relative">
-  <input
-    id="enquiry-preferred-time"
-    type="time"
-    className={controlClass}
-    aria-invalid={Boolean(errors.preferredTime)}
-    aria-describedby={
-      errors.preferredTime ? "enquiry-time-error" : undefined
-    }
-    {...register("preferredTime")}
-  />
-</div>
-          
+          <input
+            id="enquiry-preferred-time"
+            type="time"
+            step={60}
+            className={controlClass}
+            aria-invalid={Boolean(errors.preferredTime)}
+            aria-describedby={
+              errors.preferredTime ? "enquiry-time-error" : undefined
+            }
+            {...register("preferredTime")}
+          />
           {errors.preferredTime ? (
-            <p id="enquiry-time-error" className="mt-1.5 text-xs font-medium text-red-600">
+            <p
+              id="enquiry-time-error"
+              className="mt-1.5 text-xs font-medium text-red-600"
+            >
               {errors.preferredTime.message}
             </p>
           ) : null}
         </div>
-      </div>
-
-      <div className="mt-4">
-        <label
-          htmlFor="enquiry-message"
-          className="mb-1.5 flex items-center justify-between gap-2 text-sm font-semibold text-ink"
-        >
-          <span>Anything we should know?</span>
-          <span className="text-xs font-normal text-slate-500">Optional</span>
-        </label>
-        <textarea
-          id="enquiry-message"
-          rows={2}
-          maxLength={500}
-          placeholder="Briefly describe your concern or any other details."
-          className={`${controlClass} h-auto min-h-[72px] resize-y py-3 leading-6`}
-          {...register("message")}
-        />
-        {errors.message ? (
-          <p className="mt-1.5 text-xs font-medium text-red-600">
-            {errors.message.message}
-          </p>
-        ) : null}
       </div>
 
       <div className="mt-4">

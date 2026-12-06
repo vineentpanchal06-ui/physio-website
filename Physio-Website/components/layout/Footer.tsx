@@ -143,11 +143,27 @@ export function Footer() {
           <p>
             © {year} {site.name}. All rights reserved.
           </p>
-          <p className="max-w-xl sm:text-right">
-            General information only. This website is not a substitute for
-            medical advice, diagnosis or treatment. Please consult a qualified
-            doctor for medical concerns.
-          </p>
+          <div className="flex flex-col items-start gap-2 sm:max-w-xl sm:items-end">
+            <nav aria-label="Legal" className="flex items-center gap-4">
+              <Link
+                href="/privacy-policy"
+                className="font-semibold transition-colors hover:text-brand-700"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                href="/terms-and-conditions"
+                className="font-semibold transition-colors hover:text-brand-700"
+              >
+                Terms &amp; Conditions
+              </Link>
+            </nav>
+            <p className="sm:text-right">
+              General information only. This website is not a substitute for
+              medical advice, diagnosis or treatment. Please consult a qualified
+              doctor for medical concerns.
+            </p>
+          </div>
         </div>
       </Container>
     </footer>

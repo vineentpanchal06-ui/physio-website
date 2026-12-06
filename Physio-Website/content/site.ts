@@ -18,11 +18,11 @@ export const site = {
   // Phone and WhatsApp Business number.
   phoneDisplay: "+91 88269 21857",
   phoneE164: "+918826921857",
-  whatsappNumber: "918826921857",
+  whatsappNumber: "918700234002",
   email: "vineentpanchal06@gmail.com",
 
-  hoursShort: "Mon–Sat, 8am–8pm",
-  hours: "Monday to Saturday, 8:00 AM – 8:00 PM",
+  hoursShort: "Mon–Sun, 8am–8pm",
+  hours: "Monday to Sunday, 8:00 AM – 8:00 PM",
   areasLine: "Delhi & Gurugram",
   city: "Delhi",
 
@@ -30,7 +30,7 @@ export const site = {
   url: "https://physio-website-green.vercel.app",
 
   whatsappMessage:
-    "Hi, I would like to book a home physiotherapy visit. Could you share the next available time?",
+    "Hello, I am interested in booking a home physiotherapy session. Please share the details.",
 } as const;
 
 export const navLinks = [
