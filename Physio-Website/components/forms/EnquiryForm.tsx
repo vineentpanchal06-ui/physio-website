@@ -98,16 +98,18 @@ export function EnquiryForm() {
     setServerError(null);
 
     try {
+      const payload: EnquiryInput = {
+        ...values,
+        startedAt: values.startedAt ?? undefined,
+        pageUrl: window.location.href.slice(0, 500),
+        referrer: document.referrer.slice(0, 500),
+        utm: readUtm(),
+      };
+
       const response = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          startedAt: values.startedAt ?? undefined,
-          pageUrl: window.location.href.slice(0, 500),
-          referrer: document.referrer.slice(0, 500),
-          utm: readUtm(),
-        }),
+        body: JSON.stringify(payload),
       });
 
       const body = (await response.json().catch(() => null)) as {
