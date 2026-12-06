@@ -67,7 +67,7 @@ export function ContactBookingSection() {
         <SectionHeading
           eyebrow="Contact & book appointment"
           title="Tell us what you need. We will call you back."
-          description="Share your main concern and your area in Delhi or Gurugram. We will confirm availability, answer your questions and arrange a convenient home visit."
+          description="Share your name, mobile number and area or locality. We will call you back to confirm availability and arrange a convenient home visit."
         />
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12">

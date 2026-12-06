@@ -81,7 +81,7 @@ export default function ContactPage() {
             Book a <span className="text-brand-600">home visit</span>.
           </>
         }
-        description="Tell us what is going on and where you are in Delhi or Gurugram. We will call you back, confirm whether a home visit is suitable, and arrange a time that works for you."
+        description="Share your name, mobile number and area or locality. We will call you back to confirm whether a home visit is suitable and arrange a time that works for you."
         enquiryHref="#enquiry"
       />
 
