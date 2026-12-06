@@ -17,7 +17,7 @@ import {
   enquirySchema,
   type EnquiryInput,
   type EnquiryOutput,
-} from "@/lib/validation";
+} from "../../lib/validation";
 
 const defaultValues: EnquiryInput = {
   name: "",

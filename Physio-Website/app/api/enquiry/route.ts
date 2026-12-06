@@ -9,7 +9,7 @@ import {
   getSupabaseAdmin,
   isSupabaseConfigured,
 } from "@/lib/supabase/admin";
-import { enquirySchema } from "@/lib/validation";
+import { enquirySchema } from "../../../lib/validation";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
